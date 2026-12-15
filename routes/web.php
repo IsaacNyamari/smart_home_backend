@@ -3,7 +3,7 @@
 use App\Http\Controllers\Web\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::redirect('/', '/login')->name('home');
 
 // Set a new password from the link in the email (no sign-up anywhere).
 Route::get('password/reset/{token}', [PasswordResetController::class, 'create'])->name('password.reset');
