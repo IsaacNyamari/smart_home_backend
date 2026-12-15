@@ -89,8 +89,8 @@
                 <flux:spacer />
             </flux:header>
 
-            <main class="flex min-w-0 flex-1 flex-col p-6 lg:p-8">
-                <div class="mb-8 flex w-full flex-row flex-wrap items-center justify-end gap-3">
+            <main class="relative flex min-w-0 flex-1 flex-col px-6 pb-6 pt-24 lg:px-8 lg:pb-8">
+                <div class="absolute right-6 top-6 z-10 flex items-center gap-3 lg:right-8 lg:top-8">
                     <div class="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800">
                         <flux:icon name="home" class="size-4 text-red-600" />
                         {{ now()->format('D, d M Y') }}
