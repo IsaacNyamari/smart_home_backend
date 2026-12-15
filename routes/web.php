@@ -13,6 +13,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 
     Route::livewire('modules', 'pages::modules.index')->name('modules.index');
+    Route::view('setup', 'setup')->name('setup');
 });
 
 Route::middleware(['auth', 'verified', 'superadmin'])->prefix('admin')->group(function () {

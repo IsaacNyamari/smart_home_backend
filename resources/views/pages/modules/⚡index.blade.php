@@ -24,6 +24,44 @@ new #[Title('Modules')] class extends Component
 
     public ?string $notice = null;
 
+    public ?int $editingId = null;
+
+    #[Validate('required|string|max:100')]
+    public string $editName = '';
+
+    public function startEdit(int $id): void
+    {
+        $device = Device::query()->ownedBy(auth()->user())->findOrFail($id);
+        $this->editingId = $device->id;
+        $this->editName = $device->name;
+        $this->resetErrorBag();
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->editingId = null;
+        $this->reset('editName');
+        $this->resetErrorBag();
+    }
+
+    public function saveEdit(): void
+    {
+        $this->validateOnly('editName');
+        $device = Device::query()->ownedBy(auth()->user())->findOrFail($this->editingId);
+        $device->forceFill(['name' => $this->editName])->save();
+        $this->notice = __('Module renamed.');
+        $this->cancelEdit();
+    }
+
+    public function deleteModule(int $id): void
+    {
+        $device = Device::query()->ownedBy(auth()->user())->findOrFail($id);
+        $name = $device->name;
+        // Deleting the module also removes its queued and past commands.
+        $device->delete();
+        $this->notice = __('":name" was removed. The module can no longer reach the cloud until it is set up again.', ['name' => $name]);
+    }
+
     public function addModule(): void
     {
         $this->validate();
@@ -136,7 +174,18 @@ new #[Title('Modules')] class extends Component
             <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
                 @forelse ($devices as $device)
                     <tr wire:key="device-{{ $device->id }}">
-                        <td class="px-4 py-3">{{ $device->name }}</td>
+                        <td class="px-4 py-3">
+                            @if ($editingId === $device->id)
+                                <form wire:submit="saveEdit" class="flex items-center gap-2">
+                                    <flux:input wire:model="editName" size="sm" aria-label="{{ __('Name') }}" />
+                                    <flux:button size="sm" type="submit" variant="primary">{{ __('Save') }}</flux:button>
+                                    <flux:button size="sm" wire:click="cancelEdit">{{ __('Cancel') }}</flux:button>
+                                </form>
+                                <flux:error name="editName" />
+                            @else
+                                {{ $device->name }}
+                            @endif
+                        </td>
                         <td class="px-4 py-3 font-mono text-xs">{{ $device->device_id }}</td>
                         <td class="px-4 py-3">
                             @if ($device->isOnline())
@@ -155,7 +204,11 @@ new #[Title('Modules')] class extends Component
                             @endforelse
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <flux:button size="sm" wire:click="rotateToken({{ $device->id }})" wire:confirm="{{ __('Create a new token? The module stops working until you update its settings.') }}">{{ __('New token') }}</flux:button>
+                            <div class="flex flex-wrap justify-end gap-2">
+                                <flux:button size="sm" wire:click="startEdit({{ $device->id }})">{{ __('Edit') }}</flux:button>
+                                <flux:button size="sm" wire:click="rotateToken({{ $device->id }})" wire:confirm="{{ __('Create a new token? The module stops working until you update its settings.') }}">{{ __('New token') }}</flux:button>
+                                <flux:button size="sm" variant="danger" wire:click="deleteModule({{ $device->id }})" wire:confirm="{{ __('Delete this module? Its history and commands are removed and it stops working until it is set up again.') }}">{{ __('Delete') }}</flux:button>
+                            </div>
                         </td>
                     </tr>
                 @empty

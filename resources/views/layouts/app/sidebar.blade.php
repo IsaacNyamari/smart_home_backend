@@ -34,6 +34,9 @@
                         <flux:sidebar.item icon="cpu-chip" :href="route('modules.index')" :current="request()->routeIs('modules.index')" wire:navigate class="text-zinc-300 data-current:!bg-red-600 data-current:!text-white">
                             {{ __('Modules') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="book-open" :href="route('setup')" :current="request()->routeIs('setup')" wire:navigate class="text-zinc-300 data-current:!bg-red-600 data-current:!text-white">
+                            {{ __('Setup guide') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.group>
 
                     @if (auth()->user()->is_superadmin)
