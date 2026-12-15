@@ -11,6 +11,12 @@ Route::post('password/reset', [PasswordResetController::class, 'store'])->name('
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::livewire('modules', 'pages::modules.index')->name('modules.index');
+});
+
+Route::middleware(['auth', 'verified', 'superadmin'])->prefix('admin')->group(function () {
+    Route::livewire('users', 'pages::admin.users')->name('admin.users');
 });
 
 require __DIR__.'/settings.php';

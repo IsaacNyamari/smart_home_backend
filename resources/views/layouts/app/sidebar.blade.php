@@ -1,83 +1,113 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
-                <flux:sidebar.collapse class="lg:hidden" />
-            </flux:sidebar.header>
+    <body class="min-h-screen bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
+        <div class="flex min-h-screen">
+            <flux:sidebar sticky collapsible="mobile" class="!bg-zinc-950 !border-0 m-3 rounded-3xl p-4 lg:h-[calc(100vh-1.5rem)] text-zinc-300">
+                <flux:sidebar.header class="px-1">
+                    <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                    <flux:sidebar.collapse class="lg:hidden" />
+                </flux:sidebar.header>
 
-            <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-            </flux:sidebar.nav>
+                <div class="mt-5 flex items-center gap-3 rounded-2xl border border-white/10 p-3">
+                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-600">
+                        <flux:icon name="cpu-chip" class="size-5 text-white" />
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">{{ __('Access') }}</p>
+                        <p class="truncate text-sm font-semibold text-white">
+                            {{ auth()->user()->is_superadmin ? __('Superadmin') : __('Member') }}
+                        </p>
+                    </div>
+                </div>
 
-            <flux:spacer />
-            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
-        </flux:sidebar>
+                <flux:sidebar.nav class="mt-6">
+                    <flux:sidebar.group :heading="__('Overview')" class="grid text-zinc-500">
+                        <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate class="text-zinc-300 data-current:!bg-red-600 data-current:!text-white">
+                            {{ __('Dashboard') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
 
-        <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+                    <flux:sidebar.group :heading="__('Devices')" class="grid text-zinc-500">
+                        <flux:sidebar.item icon="cpu-chip" :href="route('modules.index')" :current="request()->routeIs('modules.index')" wire:navigate class="text-zinc-300 data-current:!bg-red-600 data-current:!text-white">
+                            {{ __('Modules') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
 
-            <flux:spacer />
+                    @if (auth()->user()->is_superadmin)
+                        <flux:sidebar.group :heading="__('Admin')" class="grid text-zinc-500">
+                            <flux:sidebar.item icon="users" :href="route('admin.users')" :current="request()->routeIs('admin.users')" wire:navigate class="text-zinc-300 data-current:!bg-red-600 data-current:!text-white">
+                                {{ __('Users') }}
+                            </flux:sidebar.item>
+                        </flux:sidebar.group>
+                    @endif
+                </flux:sidebar.nav>
 
-            <flux:dropdown position="top" align="end">
-                <flux:profile
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
+                <flux:spacer />
 
-                <flux:menu>
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
+                <div class="mt-6 rounded-2xl border border-white/10 p-2">
+                    <flux:dropdown position="top" align="start">
+                        <flux:sidebar.profile
+                            :name="auth()->user()->name"
+                            :initials="auth()->user()->initials()"
+                            icon:trailing="chevrons-up-down"
+                            data-test="sidebar-menu-button"
+                            class="text-white"
+                        />
+
+                        <flux:menu>
                             <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
-                                <flux:avatar
-                                    :name="auth()->user()->name"
-                                    :initials="auth()->user()->initials()"
-                                />
-
+                                <flux:avatar :name="auth()->user()->name" :initials="auth()->user()->initials()" />
                                 <div class="grid flex-1 text-start text-sm leading-tight">
                                     <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
                                     <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
                                 </div>
                             </div>
+                            <flux:menu.separator />
+                            <flux:menu.radio.group>
+                                <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
+                                    {{ __('Settings') }}
+                                </flux:menu.item>
+                            </flux:menu.radio.group>
+                            <flux:menu.separator />
+                            <form method="POST" action="{{ route('logout') }}" class="w-full">
+                                @csrf
+                                <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full cursor-pointer" data-test="logout-button">
+                                    {{ __('Log out') }}
+                                </flux:menu.item>
+                            </form>
+                        </flux:menu>
+                    </flux:dropdown>
+                </div>
+            </flux:sidebar>
+
+            <!-- Mobile header -->
+            <flux:header class="lg:hidden">
+                <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+                <flux:spacer />
+            </flux:header>
+
+            <main class="flex min-w-0 flex-1 flex-col p-6 lg:p-8">
+                <div class="mb-8 flex w-full flex-row flex-wrap items-center justify-end gap-3">
+                    <div class="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800">
+                        <flux:icon name="home" class="size-4 text-red-600" />
+                        {{ now()->format('D, d M Y') }}
+                    </div>
+                    <flux:button variant="ghost" icon="moon" x-on:click="$flux.dark = ! $flux.dark" aria-label="{{ __('Toggle dark mode') }}" class="rounded-xl bg-white dark:bg-zinc-800" />
+                    <div class="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800">
+                        <flux:avatar size="sm" :name="auth()->user()->name" :initials="auth()->user()->initials()" class="!bg-red-600 !text-white" />
+                        <div class="leading-tight">
+                            <p class="text-sm font-semibold">{{ auth()->user()->name }}</p>
+                            <p class="text-xs text-zinc-500">{{ auth()->user()->is_superadmin ? __('Superadmin') : __('Member') }}</p>
                         </div>
-                    </flux:menu.radio.group>
+                    </div>
+                </div>
 
-                    <flux:menu.separator />
-
-                    <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
-                        </flux:menu.item>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
-                        @csrf
-                        <flux:menu.item
-                            as="button"
-                            type="submit"
-                            icon="arrow-right-start-on-rectangle"
-                            class="w-full cursor-pointer"
-                            data-test="logout-button"
-                        >
-                            {{ __('Log out') }}
-                        </flux:menu.item>
-                    </form>
-                </flux:menu>
-            </flux:dropdown>
-        </flux:header>
-
-        {{ $slot }}
+                {{ $slot }}
+            </main>
+        </div>
 
         @persist('toast')
             <flux:toast.group>

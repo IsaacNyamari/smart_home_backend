@@ -5,13 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StoreUserRequest;
 use App\Http\Resources\UserResource;
-use App\Mail\AccountCreatedMail;
 use App\Models\User;
+use App\Services\UserAccounts;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -19,9 +15,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class AdminUserController extends Controller
 {
-    /** Length of the generated temporary password. */
-    private const TEMPORARY_PASSWORD_LENGTH = 24;
-
     /**
      * GET /api/admin/users
      */
@@ -33,10 +26,9 @@ class AdminUserController extends Controller
     }
 
     /**
-     * POST /api/admin/users: creates the account, stores only the hash of a temporary password,
-     * and emails the password together with a link to set a new one.
+     * POST /api/admin/users
      */
-    public function store(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request, UserAccounts $accounts): JsonResponse
     {
         $email = $request->validated('email');
 
@@ -47,29 +39,7 @@ class AdminUserController extends Controller
             ], 409);
         }
 
-        $temporaryPassword = Str::random(self::TEMPORARY_PASSWORD_LENGTH);
-
-        $user = DB::transaction(function () use ($request, $email, $temporaryPassword): User {
-            $user = User::query()->create([
-                'name' => $request->validated('name'),
-                'email' => $email,
-                // The model's "hashed" cast stores only the hash.
-                'password' => $temporaryPassword,
-            ]);
-
-            // The superadmin vouches for the address, so it counts as verified.
-            $user->forceFill(['email_verified_at' => now()])->save();
-
-            $token = Password::broker()->createToken($user);
-
-            Mail::to($user->email)->send(new AccountCreatedMail(
-                $user->name,
-                $temporaryPassword,
-                route('password.reset', ['token' => $token]),
-            ));
-
-            return $user;
-        });
+        $user = $accounts->create($request->validated('name'), $email);
 
         return response()->json([
             'user' => new UserResource($user),
@@ -80,26 +50,11 @@ class AdminUserController extends Controller
      * DELETE /api/admin/users/{id}: revokes the user's tokens and removes the account.
      * The last superadmin cannot be removed.
      */
-    public function destroy(int $id): Response|JsonResponse
+    public function destroy(int $id, UserAccounts $accounts): Response|JsonResponse
     {
         $user = User::query()->findOrFail($id);
 
-        $lastSuperadmin = DB::transaction(function () use ($user): bool {
-            if ($user->is_superadmin) {
-                $count = User::query()->where('is_superadmin', true)->lockForUpdate()->count();
-
-                if ($count <= 1) {
-                    return true;
-                }
-            }
-
-            $user->tokens()->delete();
-            $user->delete();
-
-            return false;
-        });
-
-        if ($lastSuperadmin) {
+        if (! $accounts->remove($user)) {
             return response()->json([
                 'error' => 'LAST_SUPERADMIN',
                 'message' => 'The last superadmin cannot be removed.',
