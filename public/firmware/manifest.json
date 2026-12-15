@@ -1,0 +1,13 @@
+{
+    "name": "Smart Home Node",
+    "version": "1.4.0",
+    "new_install_prep": false,
+    "builds": [
+        {
+            "chipFamily": "ESP32",
+            "parts": [
+                { "path": "smart-home-node-generic.bin", "offset": 0 }
+            ]
+        }
+    ]
+}

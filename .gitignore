@@ -40,3 +40,4 @@ yarn-error.log
 /opencode.jsonc
 
 /public/downloads
+/public/firmware/*.bin
