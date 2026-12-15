@@ -23,7 +23,9 @@ return [
     'app_result_wait_seconds' => 10,
 
     // The longest a device sync may hold the request open (the device's "wait" is capped to this).
-    'sync_max_wait_seconds' => 10,
+    // Short on purpose: a result the module has finished is sent on its next sync, so a long
+    // hold delays every command the app sees. The module's own cycle is about a second.
+    'sync_max_wait_seconds' => 1,
 
     // How often the long-poll and the app wait re-check the database.
     'poll_interval_milliseconds' => 250,
