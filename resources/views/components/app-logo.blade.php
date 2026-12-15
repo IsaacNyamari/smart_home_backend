@@ -3,7 +3,7 @@
 ])
 
 @if($sidebar)
-    <flux:sidebar.brand name="Smart Home" {{ $attributes->class(["!text-white"]) }}>
+    <flux:sidebar.brand name="Smart Home" class="!text-white" {{ $attributes }}>
         <x-slot name="logo">
             <img src="{{ asset('images/logo.png') }}" alt="Smart Home" class="size-8 rounded-lg">
         </x-slot>
