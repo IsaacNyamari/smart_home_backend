@@ -50,5 +50,9 @@
                 </flux:button>
             </div>
         </form>
+
+        <div class="text-center text-sm">
+            <flux:link :href="asset('downloads/smart-home.apk')" download>{{ __('Download the Android app') }}</flux:link>
+        </div>
     </div>
 </x-layouts::auth>
