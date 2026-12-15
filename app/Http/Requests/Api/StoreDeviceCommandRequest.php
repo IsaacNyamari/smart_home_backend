@@ -87,8 +87,11 @@ class StoreDeviceCommandRequest extends ApiRequest
      */
     public function command(): array
     {
+        // validated() keeps only the keys that have rules, which would drop every
+        // parameter (gpio, mode, ...). The fields were checked in withValidator();
+        // prepareForValidation() already removed the server's own fields.
         /** @var array<string, mixed> $command */
-        $command = $this->validated('command');
+        $command = $this->input('command');
 
         return $command;
     }
