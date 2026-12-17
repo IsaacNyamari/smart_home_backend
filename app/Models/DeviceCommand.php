@@ -43,6 +43,7 @@ class DeviceCommand extends Model
         'SEND_IR',
         'DISPENSE',
         'RESET',
+        'SET_LINK',
     ];
 
     protected $table = 'commands';
